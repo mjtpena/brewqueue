@@ -1,0 +1,13 @@
+diff --git a/api/services/payments.py b/api/services/payments.py
+index 2af3180..048aacb 100644
+--- a/api/services/payments.py
++++ b/api/services/payments.py
+@@ -28,7 +28,7 @@ def capture_order_payment(
+         raise KeyError(f"Order {order_id} has no payment record")
+ 
+     now = datetime.now(UTC).isoformat()
+-    if row["status"] == "pending_skip":
++    if row["status"] == "captured":
+         return {"order_id": order_id, "payment_status": "captured", "points_awarded": 0}
+ 
+     attempts = int(row["attempt_count"]) + 1

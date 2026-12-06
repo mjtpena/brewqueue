@@ -1,0 +1,46 @@
+name: label-scope
+# BQ-020: an auto:* label may only auto-merge the paths it allows.
+# GitHub cannot waive a required review for a label, so the ruleset requires one
+# approval on every PR, and this job is the only non-human that can give it:
+# it approves the head commit when an in-scope auto:* label is present and
+# dismisses that approval when it is not. See docs/rules/BQ-020.md.
+#
+# pull_request_target runs this file and the checker as they are on the base
+# branch, so a PR cannot edit the check that judges it. The job never checks out
+# or runs the PR's code; it reads the PR through the API only.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  label-scope:
+    name: checks / label-scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write # to approve, or dismiss its own approval
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          persist-credentials: false
+      - name: Check auto:* label scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
+        run: |
+          if [ -n "$PR" ]; then
+            python3 tools/checks/check_label_scope.py --repo "$GITHUB_REPOSITORY" --pr "$PR" --sync-review
+          else
+            # In a merge queue, re-check only. Refs look like
+            # refs/heads/gh-readonly-queue/main/pr-123-<sha>.
+            PR=$(printf '%s' "$QUEUE_REF" | sed -n 's#.*/pr-\([0-9][0-9]*\)-.*#\1#p')
+            python3 tools/checks/check_label_scope.py --repo "$GITHUB_REPOSITORY" --pr "$PR"
+          fi

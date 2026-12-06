@@ -1,0 +1,63 @@
+diff --git a/api/services/payments.py b/api/services/payments.py
+index 2af3180..048aacb 100644
+--- a/api/services/payments.py
++++ b/api/services/payments.py
+@@ -28,7 +28,7 @@ def capture_order_payment(
+         raise KeyError(f"Order {order_id} has no payment record")
+ 
+     now = datetime.now(UTC).isoformat()
+-    if row["status"] == "pending_skip":
++    if row["status"] == "captured":
+         return {"order_id": order_id, "payment_status": "captured", "points_awarded": 0}
+ 
+     attempts = int(row["attempt_count"]) + 1
+diff --git a/tests/api/test_loyalty_retry.py b/tests/api/test_loyalty_retry.py
+index 4d907a7..a506e32 100644
+--- a/tests/api/test_loyalty_retry.py
++++ b/tests/api/test_loyalty_retry.py
+@@ -2,6 +2,7 @@
+ 
+ from pathlib import Path
+ 
++import pytest
+ from fastapi.testclient import TestClient
+ 
+ from api.db import get_conn
+@@ -9,8 +10,9 @@ from api.main import app
+ from api.seed import seed_database
+ 
+ 
++@pytest.mark.parametrize("duplicate_succeeds", [True, False])
+ def test_payment_retry_awards_points_only_once(
+-    tmp_path: Path, monkeypatch
++    tmp_path: Path, monkeypatch, duplicate_succeeds: bool
+ ) -> None:
+     db_file = tmp_path / "test_loyalty.db"
+     monkeypatch.setenv("BQ_DB_PATH", str(db_file))
+@@ -38,9 +40,25 @@ def test_payment_retry_awards_points_only_once(
+     assert r2.json()["points_awarded"] == 1
+ 
+     # Duplicate retry after capture: 0 additional points.
+-    r3 = client.post(f"/api/orders/{order_id}/pay", json={"retry_succeeds": True})
++    r3 = client.post(
++        f"/api/orders/{order_id}/pay", json={"retry_succeeds": duplicate_succeeds}
++    )
+     assert r3.status_code == 200
++    assert r3.json()["payment_status"] == "captured"
+     assert r3.json()["points_awarded"] == 0
+ 
+     loyalty = client.get(f"/api/customers/{customer_id}/loyalty").json()
+     assert loyalty["points"] == 1
++
++    with get_conn(db_file) as conn:
++        payment = conn.execute(
++            "SELECT status, attempt_count FROM payments WHERE order_id = ?",
++            (order_id,),
++        ).fetchone()
++        assert payment is not None
++        assert payment["status"] == "captured"
++        assert payment["attempt_count"] == 3
++        assert conn.execute(
++            "SELECT COUNT(*) FROM loyalty_ledger WHERE order_id = ? AND entry_type = 'earn'",
++            (order_id,),
++        ).fetchone()[0] == 1

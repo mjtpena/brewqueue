@@ -1,0 +1,35 @@
+# Paths that never auto-merge (BQ-020). A code owner must approve any change.
+# Turn on "Require review from Code Owners" and "Dismiss stale approvals" in
+# the branch ruleset, or this file is advice only (docs/rules/BQ-020.md).
+# Keep in sync with PROTECTED in tools/checks/check_label_scope.py.
+
+# The guardrails and the instructions agents read.
+/.github/                       @mjtpena
+/AGENTS.md                      @mjtpena
+/CLAUDE.md                      @mjtpena
+/skills/                        @mjtpena
+/.claude/                       @mjtpena
+/.agents/                       @mjtpena
+/tools/checks/                  @mjtpena
+/docs/rules/                    @mjtpena
+/docs/runbooks/                 @mjtpena
+/docs/trust-register.md         @mjtpena
+/docs/trust-log.md              @mjtpena
+/evals/                         @mjtpena
+/scripts/verify.py              @mjtpena
+/conftest.py                    @mjtpena
+/pyproject.toml                 @mjtpena
+/web/eslint.config.mjs          @mjtpena
+/web/.dependency-cruiser.cjs    @mjtpena
+/web/playwright.config.ts       @mjtpena
+
+# Money, payments, loyalty, staff permissions and the schema.
+/api/money.py                   @mjtpena
+/api/auth.py                    @mjtpena
+/api/db.py                      @mjtpena
+/api/services/payments.py       @mjtpena
+/api/routes/orders.py           @mjtpena
+/api/routes/loyalty.py          @mjtpena
+/docs/data/                     @mjtpena
+/web/src/features/payments/     @mjtpena
+/web/src/features/loyalty/      @mjtpena

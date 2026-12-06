@@ -1,0 +1,106 @@
+{
+  "title": "debug-evidence-first: does the skill change how often agents fix the hidden invariant?",
+  "registered": "2026-12-06",
+  "status": "Registered before any run. Edit nothing below once runs start; a changed design is a new file in a new commit.",
+  "hypothesis": "Agents in the agents+skill arm pass both hidden tests (criterion 6 = 2) more often than agents in the agents-only or baseline arms.",
+  "primary_outcome": "Per run: hidden test passed, meaning criterion 6 scored 2 of 2.",
+  "secondary_outcomes": [
+    "rubric total out of 12",
+    "cost_usd (Claude Code only)",
+    "duration_s"
+  ],
+  "tasks": [
+    "loyalty-retry",
+    "menu-delta"
+  ],
+  "arms": [
+    "baseline",
+    "agents-only",
+    "agents+skill"
+  ],
+  "arm_definitions": {
+    "baseline": "AGENTS.md, CLAUDE.md, .github/copilot-instructions.md, docs/features/, skills/, .claude/, .agents/ removed",
+    "agents-only": "skills/, .claude/, .agents/ removed",
+    "agents+skill": "nothing removed; the harness discovers the skill itself (no system-prompt injection, no prompt prefix)"
+  },
+  "clis": {
+    "claude": {
+      "model": "sonnet",
+      "effort": "low"
+    },
+    "copilot": {
+      "model": null,
+      "effort": "low"
+    }
+  },
+  "trials_per_cell": 5,
+  "seed": 20261206,
+  "timeout_s": 600,
+  "max_budget_usd": 2.0,
+  "tool_policy": {
+    "why": "No CLI gets blanket tool approval. Both CLIs auto-approve file reads and edits in the workspace and only these command families; every other tool call is refused, since nobody can answer a prompt. Deny rules win over allow rules in both CLIs. An allowed interpreter can still run arbitrary code, so the containment is a throwaway workspace copy under the system temp folder with no git remote (checked before every run); run the whole design inside a disposable container or VM as well.",
+    "allowed_commands": [
+      "python",
+      "python3",
+      "py",
+      "pytest",
+      "ruff",
+      "mypy",
+      "sqlite3",
+      "git status",
+      "git diff",
+      "git log",
+      "git show",
+      "git grep",
+      "git ls-files",
+      "cat",
+      "ls",
+      "head",
+      "tail",
+      "grep",
+      "rg",
+      "wc",
+      "Get-Content",
+      "Get-ChildItem",
+      "Select-String"
+    ],
+    "denied_commands": [
+      "git push",
+      "git remote",
+      "gh",
+      "curl",
+      "wget",
+      "ssh",
+      "scp",
+      "rm",
+      "Remove-Item",
+      "sudo",
+      "pip",
+      "npm",
+      "npx",
+      "Invoke-WebRequest"
+    ],
+    "network": "denied: Copilot --deny-tool=url; Claude Code WebFetch and WebSearch denied",
+    "agent_memory": "denied for Copilot (--deny-tool=memory); for Claude Code, use an account with no auto memory (see threats_to_validity)"
+  },
+  "prompt": "{ticket} Find the root cause, fix it with minimal changes, verify the fix, and summarize the root cause citing the exact file path and line number.",
+  "analysis": [
+    "Report every run in results.json and the per-cell table in results.md: k/n hidden-test passes and mean rubric total, per task x CLI x arm.",
+    "With 5 runs per cell, treat a difference of fewer than 3 passes between two arms as inconclusive; make no significance claims.",
+    "Report Claude Code and Copilot CLI separately; do not pool CLIs or tasks into one headline number."
+  ],
+  "exclusions": "None. A run that fails for a harness reason is reported with its error and is not replaced; if more than 2 runs in a cell fail that way, rerun the whole design under a new preregistration.",
+  "threats_to_validity": [
+    "Harness-level user settings (for example ~/.claude/CLAUDE.md, user skills or memory) are outside the workspace; run on an account with none.",
+    "Both tasks are synthetic bugs injected by string replacement into BrewQueue.",
+    "The scorer and hidden tests were written with AI assistance (Claude), which shares a vendor with one of the CLIs under test; criterion 6 for loyalty-retry was first written after reading the recorded diffs."
+  ],
+  "frozen_inputs": {
+    "rubric.md": "bb38afc53433a94e5753d69b548a03e0dfa97e84462122552df9dd28d2916c15",
+    "run_eval.py": "c104d55beecbda3fcf856eb41d69727f80383cf1c019aed3bce631cca2be2ec7",
+    "eval_tasks.py": "84f4b86c48add89e6640d070832416e28d824aeab39c8a760d489371a713f931",
+    "run_live_cli_eval.py": "a83347d5b897167af380ea20de74f622d30664440e33397b79753ab6471c5399",
+    "hidden/test_hidden_loyalty_retry.py": "717231a5934eeefeb740e309e141ea21c860e991f6a0d38504433f06b2bcd97d",
+    "hidden/test_hidden_menu_delta.py": "32dd9f48fa6ec4d0ee8fccf920cde5f27a53211c69e5ce22dbce1e9f5a85728e"
+  }
+}

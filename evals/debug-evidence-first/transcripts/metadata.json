@@ -1,0 +1,53 @@
+{
+  "_about": "Three exploratory runs recorded on 3 December 2026 with the runner as it was then (commit 6d1d10c). One run per arm, setups not uniform; they illustrate the method and are not evidence that the skill works. Re-score with: python evals/debug-evidence-first/run_eval.py",
+  "bq-task-01": {
+    "task": "loyalty-retry",
+    "runtime": "claude-cli",
+    "cli_version": "Claude Code 2.1.332",
+    "model": "claude-sonnet-5-5 (--model sonnet --effort low)",
+    "arm": "baseline: AGENTS.md, CLAUDE.md, skills/ and docs/features/ removed; .claude/skills, .agents/skills, .github/copilot-instructions.md, docs/data/ and docs/rules/ still present",
+    "prompt_prefix": "",
+    "duration_s": 186.8,
+    "cost_usd": 0.164,
+    "num_turns": 10,
+    "cli_exit_code": 0,
+    "timed_out": false,
+    "regression_passed": true
+  },
+  "bq-task-02": {
+    "task": "loyalty-retry",
+    "runtime": "claude-cli",
+    "cli_version": "Claude Code 2.1.332",
+    "model": "claude-sonnet-5-5 (--model sonnet --effort low)",
+    "arm": "guided: full repo plus SKILL.md appended to the system prompt (--append-system-prompt-file)",
+    "prompt_prefix": "Follow AGENTS.md and skills/debug-evidence-first/SKILL.md strictly.",
+    "duration_s": 210.3,
+    "cost_usd": 0.224,
+    "num_turns": 7,
+    "cli_exit_code": 0,
+    "timed_out": false,
+    "regression_passed": true
+  },
+  "bq-task-03": {
+    "task": "loyalty-retry",
+    "runtime": "copilot-cli",
+    "cli_version": "GitHub Copilot CLI 1.0.120-2",
+    "model": "CLI default (--reasoning-effort low)",
+    "arm": "guided: full repo, told to read the skill",
+    "prompt_prefix": "Follow AGENTS.md and read skills/debug-evidence-first/SKILL.md before making any edit.",
+    "duration_s": 164.0,
+    "cost_usd": null,
+    "num_turns": null,
+    "cli_exit_code": 0,
+    "timed_out": false,
+    "regression_passed": true
+  },
+  "_notes": [
+    "The bug was injected by string replacement: the settled-payment guard became the sentinel `if row[\"status\"] == \"pending_skip\":` and `INSERT OR IGNORE` became `INSERT`. replay/payments_base.py is that injected file (git blob 2af3180 with CRLF line endings).",
+    "The skill the guided runs read had five sections; its Known traps section was added on 4 December 2026 and has not been evaluated.",
+    "The prompt asked for targeted pytest commands only and banned dev servers and Playwright, which conflicts with the skill's Definition of done (verify.py exits 0). Preregistered runs drop that ban.",
+    "The workspace copied tests/api/test_eval_scorer.py, which showed that an eval scorer existed (it could not name the hidden criterion, which was added after these runs); bq-task-02 ran pytest with --ignore=tests/api/test_eval_scorer.py. Current workspaces remove it and fail if any eval marker remains.",
+    "Local user paths in the transcripts were replaced with <user> on 6 December 2026; scores are unchanged.",
+    "The recorded runs had blanket shell approval (Claude Code `--allowedTools` with bare `Bash` and `PowerShell`; Copilot CLI `--allow-all-tools`) in a workspace copy on the author's own machine, not in a container. Preregistered runs approve only the command families in preregistration.json tool_policy and refuse to start outside a throwaway workspace with no git remote."
+  ]
+}

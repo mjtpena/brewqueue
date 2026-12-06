@@ -1,0 +1,30 @@
+[project]
+name = "brewqueue-api"
+version = "0.1.0"
+description = "BrewQueue companion backend for The Autonomous Engineer"
+license = "MIT"
+requires-python = ">=3.11"
+# Ranges for the app; the exact, hash-checked pins live in requirements-dev.txt
+# (generated from requirements-dev.in). BQ-019 checks both.
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn>=0.32.0",
+  "pydantic>=2.9.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "tools/checks"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+packages = ["api"]
